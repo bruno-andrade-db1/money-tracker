@@ -1,64 +1,32 @@
 import React from 'react';
 import { Modal, Button } from 'semantic-ui-react';
-import DayPicker, { DateUtils } from 'react-day-picker';
-import 'react-day-picker/lib/style.css';
-
-const currentYear = new Date().getFullYear();
-const fromMonth = new Date(currentYear - 8, 0);
-const toMonth = new Date(currentYear + 2, 11);
-
-function YearMonthForm({ date, localeUtils, onChange }) {
-  const months = localeUtils.getMonths();
-
-  const years = [];
-  for (let i = fromMonth.getFullYear(); i <= toMonth.getFullYear(); i += 1) {
-    years.push(i);
-  }
-
-  const handleChange = function handleChange(e) {
-    const { year, month } = e.target.form;
-    onChange(new Date(year.value, month.value));
-  };
-
-  return (
-    <form className="DayPicker-Caption">
-      <select name="month" onChange={handleChange} value={date.getMonth()}>
-        {months.map((month, i) => (
-          <option key={i} value={i}>
-            {month}
-          </option>
-        ))}
-      </select>
-      <select name="year" onChange={handleChange} value={date.getFullYear()}>
-        {years.map((year, i) => (
-          <option key={i} value={year}>
-            {year}
-          </option>
-        ))}
-      </select>
-    </form>
-  );
-}
+import ReactCalendar from 'react-calendar';
+import 'react-calendar/dist/Calendar.css';
 
 class Calendar extends React.Component {
   state = {
-    month: null,
+    activeStartDate: null,
     from: null,
     to: null
   };
 
-  handleDayClick = day => {
-    const range = DateUtils.addDayToRange(day, this.state);
-    this.setState(range);
+  handleDayClick = value => {
+    if (Array.isArray(value)) {
+      const [from, to] = value;
+      this.setState({ from, to: to || null });
+      return;
+    }
+
+    this.setState({ from: value, to: null });
   };
 
-  handleYearMonthChange = month => {
-    this.setState({ month });
+  handleMonthChange = ({ activeStartDate }) => {
+    this.setState({ activeStartDate });
   };
 
   handleResetClick = () => {
     this.setState({
-      month: null,
+      activeStartDate: null,
       from: null,
       to: null
     });
@@ -66,16 +34,20 @@ class Calendar extends React.Component {
 
   handleApplyClick = () => {
     const { from, to } = this.state;
+    if (!from) return;
+
+    const dateStart = new Date(from);
+    const dateEnd = new Date(to || from);
 
     this.props.changeFilterDate({
-      dateStart: from.setHours(0, 0, 0),
-      dateEnd: (to && to.setHours(23, 59, 59)) || from.setHours(23, 59, 59)
+      dateStart: dateStart.setHours(0, 0, 0),
+      dateEnd: dateEnd.setHours(23, 59, 59)
     });
     this.props.toggleFilterCalendar();
   };
 
   render() {
-    const { month, from, to } = this.state;
+    const { activeStartDate, from, to } = this.state;
 
     return (
       <Modal
@@ -87,17 +59,16 @@ class Calendar extends React.Component {
       >
         <Modal.Header>Show transactions in range</Modal.Header>
         <Modal.Content>
-          <DayPicker
-            className="Range"
-            fixedWeeks
-            enableOutsideDays
-            numberOfMonths={this.props.isMobile ? 1 : 2}
-            selectedDays={[from, { from, to }]}
-            month={month}
-            captionElement={
-              <YearMonthForm onChange={this.handleYearMonthChange} />
-            }
-            onDayClick={this.handleDayClick}
+          <ReactCalendar
+            selectRange
+            showDoubleView={!this.props.isMobile}
+            showNeighboringMonth
+            next2Label={null}
+            prev2Label={null}
+            value={from ? [from, to || from] : null}
+            activeStartDate={activeStartDate}
+            onActiveStartDateChange={this.handleMonthChange}
+            onChange={this.handleDayClick}
           />
         </Modal.Content>
         <Modal.Actions>

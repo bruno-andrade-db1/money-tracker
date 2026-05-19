@@ -42,7 +42,7 @@
 - `redux`, `react-redux`, `redux-saga`, `redux-actions`
 - `pouchdb`
 - `semantic-ui-react`, `semantic-ui-css`
-- `react-day-picker`, `chartist`, `chartist-plugin-tooltips`
+- `react-calendar`, `chartist`, `chartist-plugin-tooltips`
 - `date-fns`, `lodash`
 - `typescript`
 

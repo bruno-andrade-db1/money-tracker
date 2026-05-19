@@ -1,40 +1,69 @@
-import Chartist from 'chartist';
-import 'chartist-plugin-tooltips';
-import 'chartist-plugin-tooltips/dist/chartist-plugin-tooltip.css';
-import 'chartist/dist/chartist.min.css';
-import abbreviate from 'number-abbreviate';
-import PropTypes from 'prop-types';
 import React from 'react';
-import ChartistGraph from 'react-chartist';
+import PropTypes from 'prop-types';
+import abbreviate from 'number-abbreviate';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from 'recharts';
+
+const ExpenseTagsTooltip = ({ active, payload, label, currency }) => {
+  if (!active || !payload || !payload.length) {
+    return null;
+  }
+
+  const code = currency || 'USD';
+
+  return (
+    <div className="recharts-tooltip-wrapper mono">
+      <div>{label}</div>
+      {payload.map((entry) => (
+        <div key={entry.dataKey}>
+          <strong>{entry.name}: </strong>
+          {`${entry.value}`}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 class ExpenseTags extends React.Component {
   render() {
-    const options = {
-      axisY: {
-        offset: 70
-      },
-      axisX: {
-        labelInterpolationFnc: (value) => abbreviate(value, 2)
-      },
-      reverseData: true,
-      horizontalBars: true,
-      plugins: [
-        Chartist.plugins.tooltip({
-          class: 'mono',
-          currency: this.props.currency,
-          anchorToPoint: true
-        })
-      ]
-    };
+    const { data } = this.props;
+    const chartData =
+      data && data.labels && data.series
+        ? data.labels.map((label, index) => ({
+            label,
+            value: data.series[0][index]
+          }))
+        : [];
+
+    const orderedData = [...chartData].reverse();
+    const height = (data && data.labels ? data.labels.length : 5) * 48;
 
     return (
-      <ChartistGraph
-        type="Bar"
-        className="mt-report-expense-tags"
-        style={{ height: `${this.props.data.labels.length * 3}em` }}
-        data={this.props.data}
-        options={options}
-      />
+      <div className="mt-report-chart" style={{ width: '100%', height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            layout="vertical"
+            data={orderedData}
+            margin={{ top: 20, right: 20, left: 20, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis
+              type="number"
+              tickFormatter={(value) => abbreviate(value, 2)}
+            />
+            <YAxis dataKey="label" type="category" width={150} />
+            <Tooltip content={<ExpenseTagsTooltip currency={this.props.currency} />} />
+            <Bar dataKey="value" name="Expense" fill="#8884d8" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     );
   }
 }

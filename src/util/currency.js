@@ -2,7 +2,7 @@ import fetch from 'isomorphic-fetch';
 
 export function fetchExchangeRates(base, target) {
   if (!target.includes(base)) target.push(base);
-  const exchangeServiceUrl = process.env.REACT_APP_XCHANGE_URL;
+  const exchangeServiceUrl = import.meta.env.VITE_XCHANGE_URL;
   const pairs = target.map(code => `${base}${code}`);
 
   return fetch(`${exchangeServiceUrl}?pairs=${pairs.join(',')}`)

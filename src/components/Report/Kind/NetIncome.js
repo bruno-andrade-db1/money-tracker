@@ -1,33 +1,56 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import ChartistGraph from 'react-chartist';
-import Chartist from 'chartist';
 import abbreviate from 'number-abbreviate';
-import 'chartist-plugin-tooltips';
-import 'chartist/dist/chartist.min.css';
-import 'chartist-plugin-tooltips/dist/chartist-plugin-tooltip.css';
+import {
+  BarChart,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from 'recharts';
 import Amount from '../../Amount';
 import { Statistic } from 'semantic-ui-react';
 import Currency from '../../../entities/Currency';
 
-class ExpenseIncome extends React.Component {
+const NetIncomeTooltip = ({ active, payload, label, currency }) => {
+  if (!active || !payload || !payload.length) {
+    return null;
+  }
+
+  const code = currency || 'USD';
+
+  return (
+    <div className="recharts-tooltip-wrapper mono">
+      <div>{label}</div>
+      {payload.map((entry) => (
+        <div key={entry.dataKey}>
+          <strong>{entry.name}: </strong>
+          <Amount
+            code={code}
+            value={Currency.numberToCents(entry.value, code)}
+            showCents={false}
+          />
+        </div>
+      ))}
+    </div>
+  );
+};
+
+class NetIncome extends React.Component {
   render() {
-    const options = {
-      axisY: {
-        labelInterpolationFnc: (value) => abbreviate(value, 2)
-      },
-      plugins: [
-        Chartist.plugins.tooltip({
-          class: 'mono',
-          currency: this.props.currency,
-          anchorToPoint: true
-        })
-      ]
-    };
-    const { data, base } = this.props;
-    const series = data.series[0].map(
-      (income, idx) => income - data.series[1][idx]
-    );
+    const { data, base, currency } = this.props;
+    const series = data.series
+      ? data.series[0].map((income, idx) => income - data.series[1][idx])
+      : [];
+    const chartData = data.labels
+      ? data.labels.map((label, idx) => ({
+          label,
+          netIncome: series[idx]
+        }))
+      : [];
     const nonEmptyValues = series.filter((val) => val !== 0);
 
     return (
@@ -65,30 +88,39 @@ class ExpenseIncome extends React.Component {
             </Statistic.Group>
           </div>
         )}
-        <ChartistGraph
-          type="Bar"
-          className="ct-octave mt-report-expense-income"
-          data={{ ...data, series: [series] }}
-          options={options}
-          listener={{
-            draw: (data) => {
-              if (data.type === 'bar' && data.value.y < 0) {
-                data.element.attr({ style: 'stroke: #f44336' });
-              }
-            }
-          }}
-        />
+        <div className="mt-report-chart" style={{ width: '100%', height: 320 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              margin={{ top: 20, right: 20, left: 0, bottom: 5 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="label" />
+              <YAxis tickFormatter={(value) => abbreviate(value, 2)} />
+              <Tooltip content={<NetIncomeTooltip currency={currency} />} />
+              <Bar dataKey="netIncome" name="Net income">
+                {chartData.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={entry.netIncome < 0 ? '#f44336' : '#4caf50'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </React.Fragment>
     );
   }
 }
 
-ExpenseIncome.propTypes = {
+NetIncome.propTypes = {
   currency: PropTypes.string,
   data: PropTypes.shape({
     labels: PropTypes.array,
     series: PropTypes.array
-  })
+  }),
+  base: PropTypes.string
 };
 
-export default ExpenseIncome;
+export default NetIncome;

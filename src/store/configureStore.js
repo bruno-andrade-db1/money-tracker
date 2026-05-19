@@ -11,10 +11,11 @@ export default function configureStore(initialState) {
   const store = createStore(rootReducer, initialState, enhancer);
   sagaMiddleware.run(rootSaga);
 
-  if (module.hot) {
-    module.hot.accept('../reducers', () =>
-      store.replaceReducer(require('../reducers').default)
-    );
+  if (import.meta.hot) {
+    import.meta.hot.accept('../reducers', async () => {
+      const nextReducers = await import('../reducers');
+      store.replaceReducer(nextReducers.default);
+    });
   }
 
   return store;
