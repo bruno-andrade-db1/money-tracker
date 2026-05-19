@@ -1,0 +1,66 @@
+@startuml
+!define RECTANGLE class
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+
+package "money-tracker" {
+  component "React App" as ReactApp
+  component "Redux Store" as ReduxStore
+  component "Redux Actions" as Actions
+  component "Reducers" as Reducers
+  component "Selectors" as Selectors
+  component "Sagas" as Sagas
+  component "Components / Containers" as UI
+  component "Entities / Models" as Entities
+  component "Utilities" as Utils
+  component "Routes" as Router
+  component "Public Assets" as Public
+}
+
+package "Browser / Runtime" {
+  component "User Browser" as Browser
+  component "PouchDB Local DB" as PouchDB
+}
+
+package "External Services" {
+  component "Auth0" as Auth0
+  component "Sentry" as Sentry
+  component "Surge" as Surge
+  component "Lambda Exchange" as LambdaExchange
+}
+
+Browser --> ReactApp : loads SPA
+ReactApp --> UI : renders
+ReactApp --> Router : navigates
+ReactApp --> ReduxStore : connects
+ReactApp --> Entities : uses models
+ReactApp --> Utils : helper functions
+ReactApp --> Auth0 : authentication
+ReactApp --> Sentry : error reporting
+
+ReduxStore --> Actions : dispatches
+ReduxStore --> Reducers : state updates
+ReduxStore --> Selectors : query state
+ReduxStore --> Sagas : handles side effects
+
+Sagas --> PouchDB : read / write data
+Sagas --> LambdaExchange : currency exchange API
+Sagas --> Entities : normalize data
+
+UI --> Actions : triggers user events
+UI --> Selectors : reads derived state
+UI --> Components : reusable widgets
+UI --> Containers : page-level state
+
+Entities --> Reducers : domain state
+Utils --> Sagas : common helpers
+Utils --> UI : formatting / import / export
+
+Public --> Browser : static assets
+ReactApp --> Public : consumes manifest / icons
+
+LambdaExchange --> Surge : deployed as serverless endpoint
+Surge --> Browser : optional deployment target
+
+@enduml
