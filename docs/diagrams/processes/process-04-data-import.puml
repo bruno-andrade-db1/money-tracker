@@ -1,0 +1,37 @@
+@startuml
+' Process 04 - Data import and validation
+!theme plain
+
+title Money Tracker - Process 04: Data import
+
+start
+:User opens import screen;
+:Select file (CSV/structured format);
+:Read file content;
+
+if (File format valid?) then (yes)
+  :Parse rows and map fields;
+  :Run schema and business validation;
+
+  if (Any invalid records?) then (yes)
+    :Generate validation report;
+    :Show errors and block commit;
+    :Ask user to fix and retry;
+  else (no)
+    :Show import preview;
+
+    if (User confirms import?) then (yes)
+      :Persist records in PouchDB;
+      :Update Redux entities and selectors;
+      :Recalculate balances and reports;
+      :Show import success summary;
+    else (no)
+      :Cancel import operation;
+    endif
+  endif
+else (no)
+  :Show unsupported format message;
+endif
+
+stop
+@enduml

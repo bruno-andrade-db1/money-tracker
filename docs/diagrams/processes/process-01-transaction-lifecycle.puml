@@ -1,0 +1,43 @@
+@startuml
+' Process 01 - Transaction lifecycle (create/edit/delete)
+!theme plain
+
+title Money Tracker - Process 01: Transaction lifecycle
+
+start
+:User opens transaction form;
+:Fill type, amount, date and account;
+
+if (Required fields valid?) then (yes)
+  :Dispatch createTransaction action;
+  :Saga validates business rules;
+
+  if (Rules valid?) then (yes)
+    :Persist transaction in PouchDB;
+    :Update Redux state via reducer;
+    :Refresh derived selectors and dashboard;
+
+    if (User edits later?) then (yes)
+      :Dispatch updateTransaction action;
+      :Validate and persist update;
+      :Recompute totals and reports;
+    else (no)
+    endif
+
+    if (User deletes?) then (yes)
+      :Dispatch deleteTransaction action;
+      :Mark/remove transaction in local store;
+      :Recompute balances and reports;
+    else (no)
+    endif
+
+    :Show success feedback in UI;
+  else (no)
+    :Show validation error message;
+  endif
+else (no)
+  :Show required fields warning;
+endif
+
+stop
+@enduml

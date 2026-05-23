@@ -1,0 +1,41 @@
+@startuml
+' Process 03 - Optional cloud sync flow
+!theme plain
+
+title Money Tracker - Process 03: Optional cloud sync
+
+start
+:User enables sync option;
+:App checks network availability;
+
+if (Online?) then (yes)
+  :Collect pending local changes;
+  :Start sync saga;
+  :Send local updates to remote endpoint;
+
+  if (Remote accepts payload?) then (yes)
+    :Fetch remote updates;
+    :Merge local and remote versions;
+
+    if (Conflict detected?) then (yes)
+      :Apply conflict strategy and log event;
+      :Notify user about resolved conflict;
+    else (no)
+    endif
+
+    :Persist merged result in PouchDB;
+    :Update Redux state;
+    :Set sync status = Completed;
+  else (no)
+    :Set sync status = Failed;
+    :Keep offline mode active;
+    :Show retry option;
+  endif
+else (no)
+  :Queue changes as pending;
+  :Keep sync status = Pending;
+  :Continue app usage offline;
+endif
+
+stop
+@enduml

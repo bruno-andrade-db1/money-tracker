@@ -1,0 +1,6 @@
+{
+  "plantuml.render": "Local",
+  "plantuml.command": "C:/Program Files/Eclipse Adoptium/jdk-21.0.11.10-hotspot/bin/java.exe",
+  "plantuml.jar": "C:/Users/bruno.andrade/.vscode/extensions/jebbs.plantuml-2.18.1/plantuml.jar",
+  "plantuml.java": "C:/Program Files/Eclipse Adoptium/jdk-21.0.11.10-hotspot/bin/java.exe"
+}

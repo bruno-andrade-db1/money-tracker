@@ -1,0 +1,32 @@
+@startuml
+' Process 02 - Report generation by period/account/category
+!theme plain
+
+title Money Tracker - Process 02: Report generation
+
+start
+:User opens reports screen;
+:Select period, account, category and tags;
+:Dispatch report filter action;
+
+:Selector composes query criteria;
+:Saga/utility loads transactions from local store;
+
+if (Any matching transactions?) then (yes)
+  :Aggregate totals by selected dimensions;
+  :Compute balance (income - expense);
+  :Build chart/table data model;
+  :Render dashboard widgets and report charts;
+  :Display summary and details;
+else (no)
+  :Render empty state;
+  :Display message with filter hints;
+endif
+
+if (User changes filters?) then (yes)
+  :Repeat filtering and aggregation;
+else (no)
+endif
+
+stop
+@enduml
